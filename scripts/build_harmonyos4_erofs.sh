@@ -429,6 +429,7 @@ on boot
     write /dev/stune/background/schedtune.prefer_idle 0
 
 on property:sys.boot_completed=1
+    exec_background u:r:ksu:s0 root -- /system/bin/sh -c "settings put global device_provisioned 1; settings put secure user_setup_complete 1"
     setprop persist.traced.enable 0
     stop traced
     stop traced_probes
