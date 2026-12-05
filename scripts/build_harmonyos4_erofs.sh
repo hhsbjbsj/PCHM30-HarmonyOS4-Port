@@ -285,6 +285,12 @@ if [ -d "$SYSEXT_DIR/app/QCC" ]; then
   echo "  [PASS] Removed /system_ext/app/QCC (eliminates 1Hz IQccvndhal CPU wakeup storm)"
 fi
 
+# 4.3h Remove HwStartupGuide OOBE (Huawei activation server rejects non-Huawei TEE devices with "设备激活异常")
+if [ -d "$SYS_DIR/priv-app/HwStartupGuide" ]; then
+  rm -rf "$SYS_DIR/priv-app/HwStartupGuide"
+  echo "  [PASS] Removed /system/priv-app/HwStartupGuide (boots straight to HarmonyOS 4.2 desktop, skips OEM activation lock)"
+fi
+
 # 4.3b Fix adbd crash on user sepolicy (no u:r:su:s0 type) and disable crashing OHOS hsensors AIDL-vibrator daemon
 if [ -f "$SYS_DIR/etc/init/hw/init.usb.rc" ]; then
   sed -i 's|--root_seclabel=u:r:su:s0||g' "$SYS_DIR/etc/init/hw/init.usb.rc"
@@ -574,6 +580,7 @@ merged_props = {
     "ro.adb.secure": "0",
     "ro.debuggable": "1",
     "ro.secure": "1",
+    "ro.setupwizard.mode": "DISABLED",
 }
 patch_prop_file(sys_prop, merged_props, {"ro.config.hw_notch_size"})
 emui_base_prop = sys_prop.parent / "emui/base/prop/local.prop"
