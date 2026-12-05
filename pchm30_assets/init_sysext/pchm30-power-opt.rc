@@ -1,0 +1,60 @@
+# PCHM30 Flyme 12.7 (Android 16) lossless performance & power optimization (native, no KSU module needed):
+on post-fs-data
+    # Bind-mount Linux 4.14-safe Flyme 12 netd.o (bypasses Meizu's skb->data/data_end direct-packet block in CGROUP_SKB)
+    mount none /system_ext/etc/pchm30/netd.o /apex/com.android.tethering/etc/bpf/netd_shared/netd.o bind
+    # Bind-mount patched service-wifi.jar (useVendorHostapdHal -> false so SoftAP uses standard AOSP IHostapd@1.2)
+    mount none /system_ext/etc/pchm30/service-wifi.jar /apex/com.android.wifi/javalib/service-wifi.jar bind
+    setprop sys.usap.enable true
+
+on boot
+    chmod 0666 /dev/ion
+    write /proc/sys/kernel/hung_task_panic 0
+    setprop persist.traced.enable 0
+    stop traced
+    stop traced_probes
+    stop qccvndhalservice
+    stop qccsyshal@1.2-service
+    stop qccsyshal_aidl-service
+    stop vendor.perfservice
+    stop logreportd
+    stop commtracer
+    stop telemon
+
+on property:init.svc.vendor.perfservice=running
+    stop vendor.perfservice
+
+on property:init.svc.qcom-post-boot=stopped
+    stop vendor.perfservice
+    write /sys/module/msm_performance/parameters/cpu_min_freq "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0"
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/hispeed_load 75
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/hispeed_load 75
+
+on property:sys.boot_completed=1
+    write /proc/sys/kernel/hung_task_panic 0
+    setprop persist.traced.enable 0
+    stop traced
+    stop traced_probes
+    stop qccvndhalservice
+    stop qccsyshal@1.2-service
+    stop qccsyshal_aidl-service
+    stop vendor.perfservice
+    stop logreportd
+    stop commtracer
+    stop telemon
+    write /sys/module/msm_performance/parameters/cpu_min_freq "0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0"
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq 300000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us 500
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us 20000
+    write /sys/devices/system/cpu/cpufreq/policy0/schedutil/hispeed_load 75
+    write /sys/devices/system/cpu/cpufreq/policy4/schedutil/hispeed_load 75
+    write /proc/sys/vm/swappiness 60
+    write /proc/sys/vm/vfs_cache_pressure 60

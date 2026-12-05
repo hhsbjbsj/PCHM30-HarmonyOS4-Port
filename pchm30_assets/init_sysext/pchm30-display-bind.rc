@@ -1,0 +1,6 @@
+# Bind-mount PCHM30 waterdrop FrameworksResTarget.apk (no fake 350px notch / no black cutout fill / no OLED AOD)
+# and merged PCHM30 QTI + Huawei HarmonyOS vendor_passwd / vendor_group over frozen /vendor without modifying /vendor.
+on post-fs
+    mount none /system_ext/etc/pchm30/FrameworksResTarget.apk /vendor/overlay/FrameworksResTarget.apk bind
+    mount none /system_ext/etc/pchm30/vendor_passwd /vendor/etc/passwd bind
+    mount none /system_ext/etc/pchm30/vendor_group /vendor/etc/group bind

@@ -1,0 +1,32 @@
+name: Build PCHM30 HarmonyOS 4.2 Port
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_zip_url:
+        description: "HUAWEI Mate 50 CET-AL00 HarmonyOS 4.2.0.227 update_full_base.zip URL"
+        required: true
+        type: string
+      cust_zip_url:
+        description: "HUAWEI Mate 50 CET-AL00 update_full_cust_CET-AL00_all_cn.zip URL"
+        required: true
+        type: string
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate shell & Python scripts
+        run: |
+          bash -n scripts/build_harmonyos4_erofs.sh
+          python3 -m py_compile scripts/extract_huawei_ota.py scripts/unpack_android_imgs.py scripts/package_orangefox_zip.py
+          test -f pchm30_assets/overlay/PCHM30DeviceOverlay.apk
+          test -f pchm30_assets/etc_pchm30/FrameworksResTarget.apk
+          test -f pchm30_assets/etc_pchm30/vendor_passwd
+          test -f pchm30_assets/etc_pchm30/vendor_group
+          test -f pchm30_assets/bin_hw/pchm30-fingerprint-bridge
+          test -f pchm30_assets/lib64/libpchm30_cppcompat.so
+          echo "All HarmonyOS 4.2 port scripts and PCHM30 assets validated."
